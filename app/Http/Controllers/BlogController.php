@@ -30,7 +30,7 @@ class BlogController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'image' =>'required|image|mimes:jpeg,png,jpg,gif|max:2040',
+            'image' =>'nullable|image|mimes:jpeg,png,jpg,gif|max:2040',
             'title' =>'required',
             'content' =>'required',
         ]);
@@ -45,7 +45,8 @@ class BlogController extends Controller
         $blog->content = $request->content;
         $blog->save();
 
-        return redirect()->route('blogs.index');
+        return redirect()->route('blogs.index')
+    ->with('success', 'Blog created successfully!');
     }
 
     /**
@@ -69,25 +70,28 @@ class BlogController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Blog $blog)
-    {
-        $request->validate([
-            'image' =>'required|image|mimes:jpeg,png,jpg,gif|max:2040',
-            'title' =>'required',
-            'content' =>'required',
-        ]);
+{
+    $request->validate([
+        'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        'title' => 'required',
+        'content' => 'required',
+    ]);
 
+    if ($request->hasFile('image')) {
         $image = $request->file('image');
-        $imageName = time() . '.' . $image->getClientOriginalExtension();
+        $imageName = time().'.'.$image->getClientOriginalExtension();
         $image->move(public_path('images'), $imageName);
 
         $blog->image = $imageName;
-        $blog->title = $request->title;
-        $blog->content = $request->content;
-        $blog->save();
-
-                return redirect()->route('blogs.index');
-
     }
+
+    $blog->title = $request->title;
+    $blog->content = $request->content;
+    $blog->save();
+
+    return redirect()->route('blogs.index')
+    ->with('success', 'Blog updated successfully!');
+}
 
     /**
      * Remove the specified resource from storage.
@@ -95,6 +99,7 @@ class BlogController extends Controller
     public function destroy(Blog $blog)
     {
         $blog->delete();
-        return redirect()->route('blogs.index');
+        return redirect()->route('blogs.index')
+    ->with('success', 'Blog deleted successfully!');
     }
 }

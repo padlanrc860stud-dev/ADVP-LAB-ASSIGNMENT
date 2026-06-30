@@ -1,5 +1,21 @@
 <x-guest-layout>
     <div class="p-8">
+        @if(session('success'))
+<div
+    id="success-message"
+    class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+    {{ session('success') }}
+</div>
+
+<script>
+setTimeout(function () {
+    const message = document.getElementById('success-message');
+    if (message) {
+        message.style.display = 'none';
+    }
+}, 3000);
+</script>
+@endif
         <div class="m-6">
             <a href="{{route('blogs.create') }}" class="">Create Blog</a>
         </div>
@@ -44,6 +60,9 @@
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="border border-red600 p-2 rounded-lg bg-red-600 text white">Delete</button>
+                </form>
+                </td>
+            </tr>
             @endforeach
         </tbody>
     </table>
